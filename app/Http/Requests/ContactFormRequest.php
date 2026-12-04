@@ -20,6 +20,7 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\Turnstile;
 use Illuminate\Foundation\Http\FormRequest;
 
 class ContactFormRequest extends FormRequest
@@ -50,6 +51,7 @@ class ContactFormRequest extends FormRequest
                 'max:255',
             ],
             'message' => ['required', 'string'],
+            Turnstile::FIELD => [new Turnstile($this->clientIp())],
         ];
     }
 }

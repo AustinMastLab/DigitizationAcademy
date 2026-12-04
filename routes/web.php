@@ -26,6 +26,9 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\TeamController;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Route;
+use Laravel\Fortify\Features;
+use Laravel\Fortify\Http\Controllers\RegisteredUserController;
+use Laravel\Fortify\RoutePath;
 use Spatie\Honeypot\ProtectAgainstSpam;
 
 /*
@@ -50,7 +53,14 @@ Route::get('calendar', CalendarController::class)->name('calendar.index');
 Route::get('team', TeamController::class)->name('team.index');
 Route::get('contact', [ContactController::class, 'index'])->name('contact.index');
 Route::post('contact', [ContactController::class, 'store'])
-    ->middleware(ProtectAgainstSpam::class)->name('contact.store');
+    ->middleware(['throttle:public-forms', ProtectAgainstSpam::class])->name('contact.store');
+
+// Fortify's registration route, as Fortify defines it, plus the public-forms rate limit. It replaces Fortify's route.
+if (Features::enabled(Features::registration())) {
+    Route::post(RoutePath::for('register', '/register'), [RegisteredUserController::class, 'store'])
+        ->middleware(['throttle:public-forms', 'guest:'.config('fortify.guard'), ...(array) config('fortify.middleware')])
+        ->name('register.store');
+}
 Route::get('/register-retry', function () {
     // Chrome F12 Headers - my_first_application_session=eyJpdiI6ImNnRH...
     $all_cookies = Cookie::get();

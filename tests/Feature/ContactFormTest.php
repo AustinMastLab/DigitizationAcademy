@@ -37,6 +37,7 @@ it('can submit contact form with honeypot', function () {
         'name' => 'John Doe',
         'email' => 'john@example.com',
         'message' => 'Hello, this is a test message.',
+        'cf-turnstile-response' => TURNSTILE_PASSING_TOKEN,
     ], $honeypotFields));
 
     $response->assertSessionHasNoErrors();
@@ -55,6 +56,7 @@ it('shows the sent message as a Sweet Alert toast after redirecting', function (
         'name' => 'John Doe',
         'email' => 'john@example.com',
         'message' => 'Hello, this is a test message.',
+        'cf-turnstile-response' => TURNSTILE_PASSING_TOKEN,
     ], $honeypotFields));
 
     $response->assertOk()
@@ -73,6 +75,7 @@ it('cannot submit contact form if honeypot is tripped', function () {
         'name' => 'John Doe',
         'email' => 'john@example.com',
         'message' => 'Hello, this is a test message.',
+        'cf-turnstile-response' => TURNSTILE_PASSING_TOKEN,
     ], $honeypotFields));
 
     $response->assertSessionHasErrors(['contact']);
@@ -88,6 +91,7 @@ it('cannot submit contact form if submitted too fast', function () {
         'name' => 'John Doe',
         'email' => 'john@example.com',
         'message' => 'Hello, this is a test message.',
+        'cf-turnstile-response' => TURNSTILE_PASSING_TOKEN,
     ], $honeypotFields));
 
     $response->assertSessionHasErrors(['contact']);
