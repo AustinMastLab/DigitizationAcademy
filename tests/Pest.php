@@ -11,12 +11,30 @@
 |
 */
 
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request as HttpRequest;
+use Illuminate\Support\Facades\Http;
+use Tests\TestCase;
 
-uses(Tests\TestCase::class, RefreshDatabase::class)
+uses(TestCase::class, RefreshDatabase::class)
+    ->beforeEach(function () {
+        // Cloudflare Turnstile's check, as its test keys behave: the dummy token passes with an "always passes"
+        // secret (1x...), anything else fails. No test reaches Cloudflare.
+        Http::fake([
+            'challenges.cloudflare.com/turnstile/*' => fn (HttpRequest $request) => Http::response([
+                'success' => $request['response'] === TURNSTILE_PASSING_TOKEN && str_starts_with((string) $request['secret'], '1x'),
+            ]),
+        ]);
+    })
     ->in('Feature');
 
-uses(Tests\TestCase::class)
+/**
+ * The token Cloudflare Turnstile's test site keys give the form; send it as cf-turnstile-response to pass the check.
+ */
+const TURNSTILE_PASSING_TOKEN = 'XXXX.DUMMY.TOKEN.XXXX';
+
+uses(TestCase::class)
     ->in('Unit');
 
 /*
@@ -45,7 +63,7 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function getHoneypotFields(string $url, ?App\Models\User $user = null): array
+function getHoneypotFields(string $url, ?User $user = null): array
 {
     $request = test();
     if ($user) {

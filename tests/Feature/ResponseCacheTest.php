@@ -63,6 +63,7 @@ it('shows the contact toast after redirecting to a cached contact page', functio
         'name' => 'John Doe',
         'email' => 'john@example.com',
         'message' => 'Hello, this is a test message.',
+        'cf-turnstile-response' => TURNSTILE_PASSING_TOKEN,
     ], $honeypotFields))
         ->assertOk()
         ->assertSee('Contact message sent successfully.');

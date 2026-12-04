@@ -88,6 +88,7 @@
                                         required
                                 >{{ old('message') }}</textarea>
                             </div>
+                            <x-turnstile/>
                             <div class="form-group">
                                 <button
                                         type="submit"

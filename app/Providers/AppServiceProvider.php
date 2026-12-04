@@ -22,7 +22,10 @@ namespace App\Providers;
 
 use App\View\Composers\CourseComposer;
 use App\View\Composers\NoticesComposer;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 
@@ -58,5 +61,10 @@ class AppServiceProvider extends ServiceProvider
         // Register course composer
         \View::composer('course', CourseComposer::class);
 
+        // The visitor's address: Cloudflare's CF-Connecting-IP when the request came through Cloudflare.
+        Request::macro('clientIp', fn (): ?string => $this->header('CF-Connecting-IP') ?: $this->ip());
+
+        // Registration and contact submissions per visitor.
+        RateLimiter::for('public-forms', fn (Request $request) => Limit::perHour(10)->by($request->clientIp()));
     }
 }

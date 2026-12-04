@@ -21,6 +21,7 @@
 namespace App\Actions\Fortify;
 
 use App\Models\User;
+use App\Rules\Turnstile;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -33,7 +34,7 @@ class CreateNewUser implements CreatesNewUsers
     /**
      * Validate and create a newly registered user.
      *
-     * @return \App\Models\User
+     * @return User
      */
     public function create(array $input)
     {
@@ -47,6 +48,7 @@ class CreateNewUser implements CreatesNewUsers
                 Rule::unique(User::class),
             ],
             'password' => $this->passwordRules(),
+            Turnstile::FIELD => [new Turnstile(request()->clientIp())],
         ])->validate();
 
         $user = User::create([
