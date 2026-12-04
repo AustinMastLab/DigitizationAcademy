@@ -24,5 +24,7 @@
         <env name="RESPONSE_CACHE_ENABLED" value="false"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
+        <env name="TURNSTILE_SITE_KEY" value="1x00000000000000000000AA"/>
+        <env name="TURNSTILE_SECRET_KEY" value="1x0000000000000000000000000000000AA"/>
     </php>
 </phpunit>

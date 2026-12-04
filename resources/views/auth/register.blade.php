@@ -54,6 +54,7 @@
                                         required
                                 >
                             </div>
+                            <x-turnstile/>
                             <div class="form-group">
                                 <button type="submit" class="digi-btn btn-fill-primary btn-fluid btn-primary secondary"
                                         name="submit-btn">Register

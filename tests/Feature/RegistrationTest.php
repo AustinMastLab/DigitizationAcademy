@@ -31,6 +31,7 @@ it('can register new users', function () {
         'email' => 'test@example.com',
         'password' => 'password',
         'password_confirmation' => 'password',
+        'cf-turnstile-response' => TURNSTILE_PASSING_TOKEN,
     ], $honeypotFields));
 
     $this->assertAuthenticated();
