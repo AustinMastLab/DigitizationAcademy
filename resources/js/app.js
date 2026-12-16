@@ -17,10 +17,6 @@
  */
 
 import './bootstrap';
-import './vendor/bootstrap.bundle.min';
-import './vendor/jquery.nav';
-import './vendor/jquery-appear';
-import './vendor/tilt';
 import './main';
 import './google-translate';
 
