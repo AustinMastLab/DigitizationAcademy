@@ -1,563 +1,284 @@
-(function (window, document, $, undefined) {
-    'use strict';
-
-    let axilInit = {
-        i: function (e) {
-            axilInit.s();
-            axilInit.methods();
-        },
-
-        s: function (e) {
-            this._window = $(window),
-                this._document = $(document),
-                this._body = $('body'),
-                this._html = $('html')
-        },
-
-        methods: function (e) {
-            axilInit.w();
-            axilInit.axilMasonary();
-            axilInit.contactForm();
-            axilInit.axilBackToTop();
-            axilInit.stickyHeaderMenu();
-            axilInit.mobileMenuActivation();
-            axilInit.counterUp();
-            axilInit.magnificPopupActivation();
-            axilInit.countdownInit('.countdown', '2022/12/01');
-            axilInit.tiltAnimation();
-            axilInit.menuLinkActive();
-            axilInit.onePageNav();
-            axilInit.pricingPlan();
-            axilInit.marqueImages();
-            axilInit.axilHover();
-            axilInit.onePageTopFixed();
-            axilInit.blogModalActivation();
-            axilInit.portfolioModalActivation();
-            axilInit.caseModalActivation();
-            axilInit.courseCatalog();
-            axilInit.logout();
-
-        },
-
-        w: function (e) {
-            this._window.on('load', axilInit.l).on('scroll', axilInit.res)
-        },
-
-        axilMasonary: function () {
-            $('.axil-isotope-wrapper').imagesLoaded(function () {
-                // filter items on button click
-                $('.isotope-button').on('click', 'button', function () {
-                    let filterValue = $(this).attr('data-filter');
-                    $grid.isotope({
-                        filter: filterValue
-                    });
-                });
-
-                // init Isotope
-                let $grid = $('.isotope-list').isotope({
-                    itemSelector: '.project',
-                    filter: '.future',
-                    percentPosition: true,
-                    transitionDuration: '0.7s',
-                    layoutMode: 'fitRows',
-                    masonry: {
-                        // use outer width of grid-sizer for columnWidth
-                        columnWidth: 1,
-                    }
-                });
-            });
-
-            $('.isotope-button button').on('click', function (event) {
-                $(this).siblings('.is-checked').removeClass('is-checked');
-                $(this).addClass('is-checked');
-                event.preventDefault();
-            });
-
-            // Masonry
-            let galleryIsoContainer = $('#no-equal-gallery');
-            if (galleryIsoContainer.length) {
-                let blogGallerIso = galleryIsoContainer.imagesLoaded(function () {
-                    blogGallerIso.isotope({
-                        itemSelector: '.no-equal-item',
-                        masonry: {
-                            columnWidth: '.no-equal-item'
-                        }
-                    });
-                });
-            }
-        },
-
-
-        contactForm: function () {
-            $('.digi-contact-form').on('submit', function (e) {
-                e.preventDefault();
-                let _self = $(this);
-                let _selector = _self.closest('input,textarea');
-                _self.closest('div').find('input,textarea').removeAttr('style');
-                _self.find('.error-msg').remove();
-                _self.closest('div').find('button[type="submit"]').attr('disabled', 'disabled');
-                let data = $(this).serialize();
-                $.ajax({
-                    url: 'mail.php',
-                    type: 'post',
-                    dataType: 'json',
-                    data: data,
-                    success: function (data) {
-                        _self.closest('div').find('button[type="submit"]').removeAttr('disabled');
-                        if (data.code === false) {
-                            _self.closest('div').find('[name="' + data.field + '"]');
-                            _self.find('.btn-primary').after('<div class="error-msg"><p>*' + data.err + '</p></div>');
-                        } else {
-                            $('.error-msg').hide();
-                            $('.form-group').removeClass('focused');
-                            _self.find('.btn-primary').after('<div class="success-msg"><p>' + data.success + '</p></div>');
-                            _self.closest('div').find('input,textarea').val('');
-
-                            setTimeout(function () {
-                                $('.success-msg').fadeOut('slow');
-                            }, 5000);
-                        }
-                    }
-                });
-            });
-        },
-
-        axilBackToTop: function () {
-            let btn = $('#backto-top');
-
-            function setBackToTopFocusable(isFocusable) {
-                if (isFocusable) {
-                    btn.attr('aria-hidden', 'false');
-                    btn.attr('tabindex', '0');
-                } else {
-                    btn.attr('aria-hidden', 'true');
-                    btn.attr('tabindex', '-1');
-                }
-            }
-
-            // Ensure correct initial state (in case markup differs per page)
-            setBackToTopFocusable(btn.hasClass('show'));
-
-            $(window).on('scroll', function () {
-                if ($(window).scrollTop() > 300) {
-                    btn.addClass('show');
-                    setBackToTopFocusable(true);
-                } else {
-                    btn.removeClass('show');
-                    setBackToTopFocusable(false);
-                }
-            });
-
-            btn.on('click', function (e) {
-                e.preventDefault();
-                $('html, body').animate({
-                    scrollTop: 0
-                }, '300');
-            });
-        },
-
-        stickyHeaderMenu: function () {
-
-            $(window).on('scroll', function () {
-                // Sticky Class Add
-                if ($('body').hasClass('sticky-header')) {
-                    let stickyPlaceHolder = $('#digi-sticky-placeholder'),
-                        menu = $('.digi-mainmenu'),
-                        menuH = menu.outerHeight(),
-                        topHeaderH = $('.digi-header-top').outerHeight() || 0,
-                        targrtScroll = topHeaderH + 200;
-                    if ($(window).scrollTop() > targrtScroll) {
-                        menu.addClass('digi-sticky');
-                        stickyPlaceHolder.height(menuH);
-                    } else {
-                        menu.removeClass('digi-sticky');
-                        stickyPlaceHolder.height(0);
-                    }
-                }
-            });
-        },
-
-        mobileMenuActivation: function (e) {
-
-            $('.menu-item-has-children > a').on('click', function (e) {
-
-                let targetParent = $(this).parents('.mainmenu-nav'),
-                    target = $(this).siblings('.digi-submenu'),
-                    targetSiblings = $(this).parent('.menu-item-has-children').siblings().find('.digi-submenu');
-
-                if (targetParent.hasClass('offcanvas')) {
-                    $(target).slideToggle(400);
-                    $(targetSiblings).slideUp(400);
-                    $(this).parent('.menu-item-has-children').toggleClass('open');
-                    $(this).parent('.menu-item-has-children').siblings().removeClass('open');
-                }
-
-            });
-
-            function resizeClassAdd() {
-                if (window.matchMedia('(min-width: 992px)').matches) {
-                    $('body').removeClass('mobilemenu-active');
-                    $('#mobilemenu-popup').removeClass('offcanvas show').removeAttr('style');
-                    $('.digi-mainmenu .offcanvas-backdrop').remove();
-                    $('.digi-submenu').removeAttr('style');
-                } else {
-                    $('body').addClass('mobilemenu-active');
-                    $('#mobilemenu-popup').addClass('offcanvas');
-                    $('.menu-item-has-children > a').on('click', function (e) {
-                        e.preventDefault();
-                    });
-                }
-            }
-
-            $(window).on('resize', function () {
-                resizeClassAdd();
-            });
-
-            resizeClassAdd();
-        },
-
-        counterUp: function () {
-
-            let elementSelector = $('.count');
-            elementSelector.each(function () {
-                elementSelector.appear(function (e) {
-                    let el = this;
-                    let updateData = $(el).attr("data-count");
-                    let od = new Odometer({
-                        el: el,
-                        format: 'd',
-                        duration: 2000
-                    });
-                    od.update(updateData);
-                });
-            });
-        },
-
-        magnificPopupActivation: function () {
-
-            let yPopup = $('.popup-youtube');
-            if (yPopup.length) {
-                yPopup.magnificPopup({
-                    disableOn: 300,
-                    type: 'iframe',
-                    mainClass: 'mfp-fade',
-                    removalDelay: 160,
-                    preloader: false,
-                    fixedContentPos: false
-                });
-            }
-        },
-
-        countdownInit: function (countdownSelector, countdownTime) {
-            let eventCounter = $(countdownSelector);
-            if (eventCounter.length) {
-                eventCounter.countdown(countdownTime, function (e) {
-                    $(this).html(
-                        e.strftime(
-                            "<div class='countdown-section'><div><div class='countdown-number'>%D</div> <div class='countdown-unit'>Day%!D</div> </div></div><div class='countdown-section'><div><div class='countdown-number'>%H</div> <div class='countdown-unit'>Hour%!H</div> </div></div><div class='countdown-section'><div><div class='countdown-number'>%M</div> <div class='countdown-unit'>Minutes</div> </div></div><div class='countdown-section'><div><div class='countdown-number'>%S</div> <div class='countdown-unit'>Seconds</div> </div></div>"
-                        )
-                    );
-                });
-            }
-        },
-
-        tiltAnimation: function () {
-            let _tiltAnimation = $('.paralax-image');
-            if (_tiltAnimation.length) {
-                _tiltAnimation.tilt({
-                    max: 12,
-                    speed: 1e3,
-                    easing: 'cubic-bezier(.03,.98,.52,.99)',
-                    transition: !1,
-                    perspective: 1e3,
-                    scale: 1
-                })
-            }
-        },
-
-        menuLinkActive: function () {
-            let currentPage = location.pathname.split("/"),
-                current = currentPage[currentPage.length - 1];
-
-            $('.mainmenu li a, .main-navigation li a').each(function () {
-                let $this = $(this);
-                if ($this.attr('id') === current) {
-                    $this.addClass('active');
-                    $this.parents('.menu-item-has-children').addClass('menu-item-open')
-                }
-            });
-        },
-
-        onePageNav: function () {
-            $('#onepagenav').onePageNav({
-                currentClass: 'current',
-                changeHash: false,
-                scrollSpeed: 500,
-                scrollThreshold: 0.2,
-                filter: '',
-                easing: 'swing',
-            });
-        },
-
-        pricingPlan: function () {
-            let yearlySelectBtn = $('#yearly-plan-btn'),
-                monthlySelectBtn = $('#monthly-plan-btn'),
-                monthlyPrice = $('.monthly-pricing'),
-                yearlyPrice = $('.yearly-pricing'),
-                buttonSlide = $('#pricing-checkbox');
-
-            $(monthlySelectBtn).on('click', function () {
-                buttonSlide.prop('checked', true);
-                $(this).addClass('active').parent('.nav-item').siblings().children().removeClass('active');
-                monthlyPrice.css('display', 'block');
-                yearlyPrice.css('display', 'none');
-
-            });
-
-            $(yearlySelectBtn).on('click', function () {
-                buttonSlide.prop('checked', false);
-                $(this).addClass('active').parent('.nav-item').siblings().children().removeClass('active');
-                monthlyPrice.css('display', 'none');
-                yearlyPrice.css('display', 'block');
-            });
-
-            $(buttonSlide).change(function () {
-                if ($('input[id="pricing-checkbox"]:checked').length > 0) {
-                    monthlySelectBtn.addClass('active');
-                    yearlySelectBtn.removeClass('active');
-                    monthlyPrice.css('display', 'block');
-                    yearlyPrice.css('display', 'none');
-
-                } else {
-                    yearlySelectBtn.addClass('active');
-                    monthlySelectBtn.removeClass('active');
-                    monthlyPrice.css('display', 'none');
-                    yearlyPrice.css('display', 'block');
-
-                }
-            });
-        },
-
-        marqueImages: function () {
-            $('.marque-images').each(function () {
-                let t = 0;
-                let i = 1;
-                let $this = $(this);
-                setInterval(function () {
-                    t += i;
-                    $this.css('background-position-x', -t + 'px');
-                }, 10);
-            });
-        },
-
-        axilHover: function () {
-            $('.services-grid, .counterup-progress, .testimonial-grid, .pricing-table, .brand-grid, .blog-list, .about-quality, .team-grid, .splash-hover-control').mouseenter(function () {
-                let self = this;
-                setTimeout(function () {
-                    $('.services-grid.active, .counterup-progress.active, .testimonial-grid.active, .pricing-table.active, .brand-grid.active, .blog-list.active, .about-quality.active, .team-grid.active, .splash-hover-control.active').removeClass('active');
-                    $(self).addClass('active');
-                }, 0);
-
-            });
-        },
-
-        onePageTopFixed: function () {
-            if ($('.onepagefixed').length) {
-                let fixedElem = $('.onepagefixed'),
-                    distance = fixedElem.offset().top - 100,
-                    $window = $(window),
-                    totalDistance = $('.service-scroll-navigation-area').outerHeight() + distance;
-
-                $(window).on('scroll', function () {
-                    if ($window.scrollTop() >= distance) {
-                        fixedElem.css({
-                            position: 'fixed',
-                            left: '0',
-                            right: '0',
-                            top: '0',
-                            zIndex: '5'
-                        });
-                    } else {
-                        fixedElem.removeAttr('style');
-                    }
-
-                    if ($window.scrollTop() >= totalDistance) {
-                        fixedElem.removeAttr('style');
-                    }
-                });
-            }
-        },
-
-        blogModalActivation: function () {
-
-            let modalBox = $('.op-blog-modal');
-            let blogList = $('.blog-list');
-            let modalClose = modalBox.find('.close');
-
-            if ($('body').hasClass('onepage-template')) {
-
-                blogList.each(function () {
-
-                    let $this = $(this);
-                    let buttons = $this.find('.post-thumbnail a, .title a, .more-btn');
-                    let mainImg = $this.find('.modal-thumb');
-                    let title = $this.find('.title');
-                    let paragraph = $this.find('.post-content p');
-                    let socialShare = $this.find('.blog-share');
-
-                    buttons.on('click', function (e) {
-                        $('body').addClass('op-modal-open');
-                        modalBox.addClass('open');
-                        mainImg.clone().appendTo('.op-modal-content .post-thumbnail');
-                        title.clone().appendTo('.op-modal-content .post-content');
-                        paragraph.clone().appendTo('.op-modal-content .post-content');
-                        socialShare.clone().appendTo('.op-modal-content .post-content');
-                        e.preventDefault();
-
-                    })
-
-                });
-
-                modalClose.on('click', function (e) {
-                    $('body').removeClass('op-modal-open');
-                    modalBox.removeClass('open');
-                    modalBox.find('.op-modal-content .post-content').html('');
-                    modalBox.find('.op-modal-content .post-thumbnail').html('');
-                    e.preventDefault();
-                });
-
-                $('#onepagenav li a').on('click', function () {
-                    let popupMenuWrap = $('#mobilemenu-popup .mobile-menu-close, .header-offcanvasmenu .btn-close');
-                    if ($('#mobilemenu-popup, .header-offcanvasmenu').hasClass('offcanvas')) {
-                        popupMenuWrap.trigger('click');
-
-                    }
-                });
-            }
-        },
-
-        portfolioModalActivation: function () {
-
-            let modalBox = $('.op-portfolio-modal');
-            let projectList = $('.project-grid');
-            let modalClose = modalBox.find('.close');
-
-            if ($('body').hasClass('onepage-template')) {
-
-                projectList.each(function () {
-
-                    let $this = $(this);
-                    let buttons = $this.find('.thumbnail a, .title a');
-                    let mainImg = $this.find('.thumbnail .modal-thumb');
-                    let title = $this.find('.title');
-                    let paragraph = $this.find('.content p');
-                    let socialShare = $this.find('.project-share');
-                    buttons.on('click', function (e) {
-                        $('body').addClass('op-modal-open');
-                        modalBox.addClass('open');
-                        mainImg.clone().appendTo('.op-modal-content .portfolio-thumbnail');
-                        title.clone().appendTo('.op-modal-content .portfolio-content');
-                        paragraph.clone().appendTo('.op-modal-content .portfolio-content');
-                        socialShare.clone().appendTo('.op-modal-content .portfolio-content');
-                        e.preventDefault();
-
-                    })
-
-                });
-
-                modalClose.on('click', function (e) {
-                    $('body').removeClass('op-modal-open');
-                    modalBox.removeClass('open');
-                    modalBox.find('.op-modal-content .portfolio-content').html('');
-                    modalBox.find('.op-modal-content .portfolio-thumbnail').html('');
-                    e.preventDefault();
-                });
-            }
-        },
-
-        caseModalActivation: function () {
-
-            let modalBox = $('.op-case-modal');
-            let caseList = $('.case-study-featured');
-            let modalClose = modalBox.find('.close');
-
-            if ($('body').hasClass('onepage-template')) {
-
-                caseList.each(function () {
-
-                    let $this = $(this);
-                    let buttons = $this.find('.digi-btn');
-                    let title = $this.find('.title');
-                    let paragraph = $this.find('.section-heading p');
-
-                    buttons.on('click', function (e) {
-                        $('body').addClass('op-modal-open');
-                        modalBox.addClass('open');
-                        title.clone().appendTo('.op-modal-content .case-content');
-                        paragraph.clone().appendTo('.op-modal-content .case-content');
-                        e.preventDefault();
-
-                    })
-
-                });
-
-                modalClose.on('click', function (e) {
-                    $('body').removeClass('op-modal-open');
-                    modalBox.removeClass('open');
-                    modalBox.find('.op-modal-content .case-content').html('');
-                    e.preventDefault();
-                });
-            }
-        },
-
-        courseCatalog: function () {
-            // Load initial content when page loads
-            let initialUrl = $('#upcoming-tab').data('url');
-            loadTabContent(initialUrl);
-
-            // Ensure initial ARIA labeling matches the initially active tab
-            $('#courseContent').attr('aria-labelledby', 'upcoming-tab');
-
-            // Handle pill click events
-            $('.course-tab').on('click', function (e) {
-                e.preventDefault();
-
-                // Keep ARIA in sync with the selected tab (screen reader correctness)
-                const $tabs = $('.course-tab[role="tab"]');
-                $tabs.attr('aria-selected', 'false');
-                $(this).attr('aria-selected', 'true');
-
-                // This page uses one shared tabpanel; ensure it is labelled by the active tab
-                $('#courseContent').attr('aria-labelledby', this.id);
-
-                // Load content based on data-url attribute
-                let url = $(this).data('url');
-                loadTabContent(url);
-            });
-
-            function loadTabContent(url) {
-                $('#courseContent').html('<div class="content-loader text-center py-5"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></div>');
-
-                $.ajax({
-                    url: url,
-                    type: 'GET',
-                    success: function (response) {
-                        $('#courseContent').html(response);
-                    },
-                    error: function (xhr, status, error) {
-                        $('#courseContent').html('<div class="alert alert-danger">Error loading content. Please try again.</div>');
-                        console.error("Error loading content:", error);
-                    }
-                });
-            }
-        },
-        logout: function () {
-            $('#logout').click(function(e){
-                e.preventDefault();
-                $('#logout-form').submit();
-            });
-        }
+/*
+ * Copyright (c) 2022. Digitization Academy
+ * idigacademy@gmail.com
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+// The site's page behaviour, in plain JavaScript. Bootstrap's own plugins (collapse, offcanvas, tabs) are in bootstrap.js.
+
+import { Offcanvas } from './bootstrap';
+
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const desktopMenu = window.matchMedia('(min-width: 992px)');
+
+/**
+ * Slide an element open or closed by animating its height, like jQuery's slideToggle.
+ */
+function slide(element, open, duration = 400) {
+    const isOpen = getComputedStyle(element).display !== 'none';
+    if (open === isOpen) {
+        return;
     }
-    axilInit.i();
 
-})(window, document, jQuery);
+    element.getAnimations().forEach((animation) => animation.cancel());
+    element.style.display = 'block';
+    const fullHeight = `${element.scrollHeight}px`;
+
+    if (prefersReducedMotion()) {
+        element.style.display = open ? 'block' : 'none';
+        return;
+    }
+
+    element.style.overflow = 'hidden';
+    const animation = element.animate(
+        { height: open ? ['0px', fullHeight] : [fullHeight, '0px'] },
+        { duration, easing: 'ease' }
+    );
+    animation.onfinish = () => {
+        element.style.overflow = '';
+        element.style.display = open ? 'block' : 'none';
+    };
+}
+
+/**
+ * The back-to-top button: shown, and reachable by keyboard, once the page has scrolled 300px.
+ */
+function backToTop() {
+    const button = document.getElementById('backto-top');
+    if (!button) {
+        return;
+    }
+
+    const update = () => {
+        const show = window.scrollY > 300;
+        button.classList.toggle('show', show);
+        button.setAttribute('aria-hidden', show ? 'false' : 'true');
+        button.setAttribute('tabindex', show ? '0' : '-1');
+    };
+
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+
+    button.addEventListener('click', (event) => {
+        event.preventDefault();
+        window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    });
+}
+
+/**
+ * The sticky main menu, with a placeholder of the same height so the page doesn't jump.
+ */
+function stickyHeader() {
+    const menu = document.querySelector('.digi-mainmenu');
+    const placeholder = document.getElementById('digi-sticky-placeholder');
+    if (!document.body.classList.contains('sticky-header') || !menu || !placeholder) {
+        return;
+    }
+
+    const update = () => {
+        const topHeaderHeight = document.querySelector('.digi-header-top')?.offsetHeight ?? 0;
+        if (window.scrollY > topHeaderHeight + 200) {
+            menu.classList.add('digi-sticky');
+            placeholder.style.height = `${menu.offsetHeight}px`;
+        } else {
+            menu.classList.remove('digi-sticky');
+            placeholder.style.height = '0px';
+        }
+    };
+
+    window.addEventListener('scroll', update, { passive: true });
+}
+
+/**
+ * Below 992px the main menu is an offcanvas panel whose submenus slide open; above it, a normal menu.
+ */
+function mobileMenu() {
+    const nav = document.getElementById('mobilemenu-popup');
+    if (!nav) {
+        return;
+    }
+
+    const parents = nav.querySelectorAll('.menu-item-has-children');
+
+    parents.forEach((parent) => {
+        parent.querySelector(':scope > a')?.addEventListener('click', (event) => {
+            if (!nav.classList.contains('offcanvas')) {
+                return;
+            }
+
+            event.preventDefault();
+            const submenu = parent.querySelector(':scope > .digi-submenu');
+            const opening = !parent.classList.contains('open');
+
+            parents.forEach((other) => {
+                if (other !== parent) {
+                    other.classList.remove('open');
+                    const otherSubmenu = other.querySelector(':scope > .digi-submenu');
+                    if (otherSubmenu) {
+                        slide(otherSubmenu, false);
+                    }
+                }
+            });
+
+            parent.classList.toggle('open', opening);
+            if (submenu) {
+                slide(submenu, opening);
+            }
+        });
+    });
+
+    const applyLayout = () => {
+        if (desktopMenu.matches) {
+            Offcanvas.getInstance(nav)?.dispose();
+            document.querySelectorAll('.offcanvas-backdrop').forEach((backdrop) => backdrop.remove());
+            document.body.classList.remove('mobilemenu-active');
+            document.body.style.removeProperty('overflow');
+            document.body.style.removeProperty('padding-right');
+            nav.classList.remove('offcanvas', 'show', 'showing', 'hiding');
+            nav.removeAttribute('style');
+            nav.removeAttribute('role');
+            nav.removeAttribute('aria-modal');
+            nav.querySelectorAll('.digi-submenu').forEach((submenu) => submenu.removeAttribute('style'));
+            parents.forEach((parent) => parent.classList.remove('open'));
+        } else {
+            document.body.classList.add('mobilemenu-active');
+            nav.classList.add('offcanvas');
+        }
+    };
+
+    applyLayout();
+    desktopMenu.addEventListener('change', applyLayout);
+}
+
+/**
+ * A 3D tilt that follows the pointer on the page banners' specimen images.
+ */
+function tilt() {
+    const images = document.querySelectorAll('.paralax-image');
+    if (!images.length || prefersReducedMotion() || !window.matchMedia('(hover: hover)').matches) {
+        return;
+    }
+
+    const maxTilt = 12;
+    const easing = 'transform 1000ms cubic-bezier(.03,.98,.52,.99)';
+
+    images.forEach((image) => {
+        let resetTimer;
+
+        image.addEventListener('pointerenter', () => {
+            clearTimeout(resetTimer);
+            image.style.willChange = 'transform';
+            image.style.transition = easing;
+            resetTimer = setTimeout(() => (image.style.transition = ''), 1000);
+        });
+
+        image.addEventListener('pointermove', (event) => {
+            const box = image.getBoundingClientRect();
+            const x = (event.clientX - box.left) / box.width;
+            const y = (event.clientY - box.top) / box.height;
+            const tiltX = (maxTilt / 2 - x * maxTilt).toFixed(2);
+            const tiltY = (y * maxTilt - maxTilt / 2).toFixed(2);
+            image.style.transform = `perspective(1000px) rotateX(${tiltY}deg) rotateY(${tiltX}deg) scale3d(1, 1, 1)`;
+        });
+
+        image.addEventListener('pointerleave', () => {
+            clearTimeout(resetTimer);
+            image.style.transition = easing;
+            image.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+            resetTimer = setTimeout(() => {
+                image.style.transition = '';
+                image.style.willChange = '';
+            }, 1000);
+        });
+    });
+}
+
+/**
+ * Mark the menu link whose id matches the current page (e.g. id="team" on /team).
+ */
+function activeMenuLink() {
+    const segments = window.location.pathname.split('/');
+    const current = segments[segments.length - 1];
+    if (!current) {
+        return;
+    }
+
+    document.querySelectorAll('.mainmenu li a, .main-navigation li a').forEach((link) => {
+        if (link.id === current) {
+            link.classList.add('active');
+            link.closest('.menu-item-has-children')?.classList.add('menu-item-open');
+        }
+    });
+}
+
+/**
+ * Highlight the testimonial under the pointer.
+ */
+function testimonialHover() {
+    const cards = document.querySelectorAll('.testimonial-grid');
+    cards.forEach((card) => {
+        card.addEventListener('mouseenter', () => {
+            cards.forEach((other) => other.classList.remove('active'));
+            card.classList.add('active');
+        });
+    });
+}
+
+/**
+ * The catalog's All / Upcoming / Past tabs load their courses from the server into one shared panel.
+ */
+function courseCatalog() {
+    const panel = document.getElementById('courseContent');
+    const initialTab = document.getElementById('upcoming-tab');
+    if (!panel || !initialTab) {
+        return;
+    }
+
+    const load = async (url) => {
+        panel.innerHTML = '<div class="content-loader text-center py-5"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></div>';
+
+        try {
+            const response = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+            panel.innerHTML = await response.text();
+        } catch (error) {
+            panel.innerHTML = '<div class="alert alert-danger">Error loading content. Please try again.</div>';
+            console.error('Error loading content:', error);
+        }
+    };
+
+    panel.setAttribute('aria-labelledby', initialTab.id);
+    load(initialTab.dataset.url);
+
+    document.querySelectorAll('.course-tab').forEach((tab) => {
+        tab.addEventListener('click', (event) => {
+            event.preventDefault();
+            document.querySelectorAll('.course-tab[role="tab"]').forEach((other) => other.setAttribute('aria-selected', 'false'));
+            tab.setAttribute('aria-selected', 'true');
+            panel.setAttribute('aria-labelledby', tab.id);
+            load(tab.dataset.url);
+        });
+    });
+}
+
+backToTop();
+stickyHeader();
+mobileMenu();
+tilt();
+activeMenuLink();
+testimonialHover();
+courseCatalog();

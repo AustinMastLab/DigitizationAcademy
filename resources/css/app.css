@@ -16,7 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-@import '../css/vendor/bootstrap.min.css';
+@import 'bootstrap/dist/css/bootstrap.min.css';
 @import '../css/vendor/font-awesome.css';
 @import '../css/main.css';
 @import '../css/google-translate.css';
